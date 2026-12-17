@@ -1,0 +1,39 @@
+# Dependabot is set up to open a small number of grouped PRs per ecosystem
+# instead of one PR per dependency (same layout as the marketplace repo):
+#
+#   <eco>-minor-patch  Minor + patch version updates in one PR. Merge it when
+#                      it looks right.
+#   <eco>-majors       Major version updates in one PR. This is a NOTICE that
+#                      majors are available, not something to merge as-is.
+#                      Upgrade majors deliberately in their own branch/PR, then
+#                      close this one.
+#   <eco>-security     All security updates in one PR. Opened on demand when an
+#                      advisory lands, not on the weekly schedule.
+#
+# open-pull-requests-limit is per ecosystem entry and only counts
+# version-update PRs. Each entry produces at most two version-update group PRs
+# (minor-patch + majors), so 5 leaves headroom. Security updates have their own
+# separate limit and are not capped by it.
+#
+# If GitHub Actions workflows are added later, add a github-actions entry with a
+# single weekly group (see the marketplace repo). If a pull_request workflow is
+# added, give its jobs the majors CI skip used there:
+#   if: ${{ !(github.actor == 'dependabot[bot]' && contains(github.head_ref, '-majors-')) }}
+
+version: 2
+updates:
+  - package-ecosystem: "composer"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      composer-minor-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+      composer-majors:
+        applies-to: version-updates
+        update-types: ["major"]
+      composer-security:
+        applies-to: security-updates
+        patterns: ["*"]
